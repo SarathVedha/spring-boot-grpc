@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.vedha.grpc.banking";
+
+service FinancialTransactionService {
+  // Processes a high-value fund transfer with compliance checks
+  rpc ProcessTransfer (FundTransferRequest) returns (FundTransferResponse);
+}
+
+// 1. ENUM: Restricts bank account types to strict categories
+enum AccountType {
+  UNKNOWN_ACCOUNT = 0; // Protobuf default fallback
+  SAVINGS = 1;
+  CHECKING = 2;
+  LOAN = 3;
+  INVESTMENT = 4;
+}
+
+// 2. NESTED MESSAGE (DTO): Representing a precise monetary amount
+message MoneyAmount {
+  double amount = 1;     // e.g., 1500.50
+  string currency = 3;   // Currency code (e.g., "USD", "INR", "EUR")
+}
+
+// 3. MASTER MESSAGE: The full banking transaction payload
+message FundTransferRequest {
+
+  // Primitives: Unique IDs
+  string transaction_reference = 1; // Unique String UUID for tracking and deduplication
+  bytes digital_signature = 2;      // Cryptographic byte[] array to verify security token hashes
+
+  // Primitives: Large database keys and numbers
+  int64 sender_account_id = 3;      // Large scale internal DB primary key -> Java long
+  int64 receiver_account_id = 4;    // Large scale internal DB primary key -> Java long
+  int32 branch_routing_code = 5;    // Standard whole number routing identifier -> Java int
+
+  // Primitives: Status flags
+  bool is_cross_border = 6;         // True/False flag for international routing -> Java boolean
+
+  // Using the Enum
+  AccountType source_account_type = 7; // Validation: must be Savings, Checking, etc.
+
+  // Using the Nested Object DTO
+  MoneyAmount amount = 8;           // Attaching the safe monetary object structure
+
+  // Collections: Lists (repeated)
+  repeated string risk_assessment_flags = 9; // A list of compliance warnings (e.g., "HIGH_VALUE", "NEW_DEVICE")
+
+  // Collections: Maps (key-value dictionaries)
+  map<string, string> audit_metadata = 10;   // Dynamic ledger fields (e.g., "DeviceIP" -> "192.168.1.5")
+}
+
+message FundTransferResponse {
+  string core_banking_status = 1;   // e.g., "SETTLED", "PENDING_COMPLIANCE_REVIEW"
+  int64 settlement_timestamp = 2;   // Execution time in epoch milliseconds -> Java long
+}

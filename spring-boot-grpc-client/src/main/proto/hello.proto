@@ -1,0 +1,23 @@
+// 1. SYNTAX DEFINITION (Always put this on the very first line)
+syntax = "proto3";
+
+// 2. CONFIGURATION OPTION FOR JAVA / SPRING BOOT
+option java_multiple_files = true; // Generates separate Java classes for each model
+option java_package = "com.vedha.grpc.hello"; // The Java package where code will be generated
+
+// 3. THE SERVICE (Equivalent to a Java Controller or Interface)
+service Hello {
+  // rpc MethodName (RequestDTO) returns (ResponseDTO);
+  rpc SayHello (HelloRequest) returns (HelloResponse);
+}
+
+// 4. THE MESSAGES (Equivalent to Java DTOs or POJOs)
+// The Request payload
+message HelloRequest {
+  string name = 1;
+}
+
+// The Response payload
+message HelloResponse {
+  string message = 1;
+}

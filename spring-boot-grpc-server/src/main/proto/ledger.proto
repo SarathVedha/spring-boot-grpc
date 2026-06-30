@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.vedha.grpc.banking.ledger";
+
+service LedgerService {
+  // 1. UNARY: Single debit transaction execution
+  rpc ProcessPayment (PaymentRequest) returns (PaymentResponse);
+
+  // 2. SERVER STREAMING: Stream account statements back day-by-day
+  rpc ExportStatement (StatementRequest) returns (stream StatementLine);
+
+  // 3. CLIENT STREAMING: Upload a batch of digital checks for bulk clearing
+  rpc BulkCheckDeposit (stream CheckDepositRequest) returns (BulkDepositSummary);
+
+  // 4. BI-DIRECTIONAL STREAMING: Continuous fraud-check evaluation of live trades
+  rpc MonitorLiveTransactions (stream RiskCheckPayload) returns (stream RiskAssessmentResult);
+}
+
+message PaymentRequest {string account_id = 1; double amount = 2; string merchant = 3;}
+message PaymentResponse {string tx_id = 1; string status = 2; double remaining_balance = 3;}
+
+message StatementRequest {string account_id = 1; string month_year = 2;}
+message StatementLine {string date = 1; double amount = 2; string type = 3; string description = 4;}
+
+message CheckDepositRequest {string batch_id = 1; string check_number = 2; double amount = 3;}
+message BulkDepositSummary {string batch_id = 1; int32 checks_processed = 2; double total_value = 3; string clearance_status = 4;}
+
+message RiskCheckPayload {string tx_id = 1; double amount = 2; string source_ip = 3;}
+message RiskAssessmentResult {string tx_id = 1; string risk_level = 2; string Action = 3;}
